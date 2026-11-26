@@ -1,0 +1,63 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="cqdslut.UninstallWindow"
+        Title="卸载 cqdslut"
+        Width="560" Height="440"
+        CanResize="False"
+        WindowStartupLocation="CenterScreen"
+        Icon="/Assets/app-window.png"
+        Background="#FFFFFF">
+
+  <Grid RowDefinitions="Auto,*">
+
+    <Border Grid.Row="0" Background="#D32F2F" Padding="26,16">
+      <StackPanel Spacing="2">
+        <TextBlock Text="{DynamicResource 卸载 cqdslut}" Foreground="White" FontSize="18" FontWeight="SemiBold"/>
+        <TextBlock x:Name="Subtitle" Text="批量 LUT 调色工具" Foreground="#FFD9D9" FontSize="11"/>
+      </StackPanel>
+    </Border>
+
+    <Grid Grid.Row="1" Margin="26,20,26,20">
+
+      <!-- 确认 -->
+      <Grid x:Name="StepConfirm" RowDefinitions="Auto,*,Auto">
+        <TextBlock Grid.Row="0" Text="确定要卸载 cqdslut 吗？" FontSize="15" FontWeight="SemiBold"/>
+
+        <StackPanel Grid.Row="1" Spacing="12" Margin="0,14,0,0">
+          <TextBlock Text="{DynamicResource 将会删除：}" FontSize="12" FontWeight="Medium"/>
+          <TextBlock Text="{DynamicResource · 程序文件与 FFmpeg 引擎（约 165 MB）}" FontSize="12" Foreground="#55555A" Margin="12,0,0,0"/>
+          <TextBlock Text="{DynamicResource · 桌面和开始菜单的快捷方式}" FontSize="12" Foreground="#55555A" Margin="12,0,0,0"/>
+          <TextBlock Text="{DynamicResource · 卸载信息注册表项}" FontSize="12" Foreground="#55555A" Margin="12,0,0,0"/>
+
+          <Border Background="#F5F5F7" CornerRadius="6" Padding="12" Margin="0,6,0,0">
+            <StackPanel Spacing="6">
+              <TextBlock Text="{DynamicResource 不会删除你的视频素材和已导出的视频。}" FontSize="11.5" Foreground="#3A7D44"/>
+              <CheckBox x:Name="DeleteSettingsCheck" Content="{DynamicResource 同时删除个人设置（上次使用的 LUT 路径、强度等）}"
+                        FontSize="11.5" IsChecked="False"/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+          <Button Content="{DynamicResource 取消}" Width="96" Height="34" Click="OnCancel"/>
+          <Button x:Name="UninstallBtn" Content="{DynamicResource 卸载}" Width="110" Height="34"
+                  Background="#D32F2F" Foreground="White" FontWeight="SemiBold" Click="OnUninstall"/>
+        </StackPanel>
+      </Grid>
+
+      <!-- 进度 / 完成 -->
+      <Grid x:Name="StepProgress" RowDefinitions="Auto,Auto,*,Auto" IsVisible="False">
+        <TextBlock Grid.Row="0" x:Name="ProgressTitle" Text="正在卸载…" FontSize="15" FontWeight="SemiBold"/>
+        <ProgressBar Grid.Row="1" x:Name="ProgressBar" Minimum="0" Maximum="100" Value="0"
+                     Height="8" Margin="0,16,0,0"/>
+        <TextBlock Grid.Row="2" x:Name="ProgressDetail" Text="准备中…" FontSize="11.5"
+                   Foreground="#55555A" Margin="0,12,0,0" TextWrapping="Wrap"/>
+        <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+          <Button x:Name="CloseBtn" Content="{DynamicResource 关闭}" Width="110" Height="34"
+                  IsVisible="False" Click="OnClose"/>
+        </StackPanel>
+      </Grid>
+
+    </Grid>
+  </Grid>
+</Window>

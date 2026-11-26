@@ -1,0 +1,24 @@
+# ===== 构建产物：绝不入库 =====
+build/bin/
+build/.build/
+build/pkg/.build/
+build/cqdslut.app/
+build/*.dmg
+build/resources/*.cube
+windows/**/bin/
+windows/**/obj/
+build-win/
+*.pdb
+*.user
+
+# 安装器内嵌数据包（含 exe 与 ffmpeg，构建时生成）
+windows/installer/data.zip
+
+# 打包产物走 Releases，不进仓库
+*.dmg
+*.exe
+
+# ===== 系统与编辑器 =====
+.DS_Store
+*.swp
+*~

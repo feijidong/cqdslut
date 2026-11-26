@@ -1,0 +1,160 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="cqdslut.SettingsWindow"
+        Title="设置"
+        Width="620" Height="560"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Icon="/Assets/app-window.png"
+        Background="#F5F5F7">
+
+  <Grid RowDefinitions="Auto,*,Auto">
+
+    <Border Grid.Row="0" Background="#FFFFFF" BorderBrush="#E2E2E6" BorderThickness="0,0,0,1" Padding="20,14">
+      <TextBlock Text="{DynamicResource 设置}" FontSize="16" FontWeight="SemiBold"/>
+    </Border>
+
+    <TabControl Grid.Row="1" Margin="14,10,14,0">
+
+      <!-- 通用 -->
+      <TabItem Header="{DynamicResource 通用}">
+        <ScrollViewer>
+          <StackPanel Spacing="16" Margin="4,14,4,14">
+
+            <StackPanel Spacing="6">
+              <TextBlock Text="{DynamicResource 界面语言}" FontSize="12" FontWeight="Medium"/>
+              <ComboBox x:Name="LanguageCombo" Width="220" HorizontalAlignment="Left"
+                        SelectionChanged="OnLanguageChanged"/>
+              <TextBlock Text="{DynamicResource 切换语言后需要重启程序生效。}" FontSize="10.5" Foreground="#86868B"/>
+            </StackPanel>
+
+            <StackPanel Spacing="6">
+              <TextBlock Text="{DynamicResource 外观}" FontSize="12" FontWeight="Medium"/>
+              <ComboBox x:Name="ThemeCombo" Width="220" HorizontalAlignment="Left"
+                        SelectionChanged="OnThemeChanged"/>
+              <TextBlock Text="{DynamicResource 深色模式仅影响界面，不影响导出结果。}" FontSize="10.5" Foreground="#86868B"/>
+            </StackPanel>
+
+            <StackPanel Spacing="6">
+              <TextBlock Text="{DynamicResource 完成后行为}" FontSize="12" FontWeight="Medium"/>
+              <CheckBox x:Name="OpenFolderCheck" Content="{DynamicResource 处理完成后在资源管理器中定位到成品}"
+                        Checked="OnOpenFolderChanged" Unchecked="OnOpenFolderChanged"/>
+            </StackPanel>
+
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- 处理 -->
+      <TabItem Header="{DynamicResource 处理}">
+        <ScrollViewer>
+          <StackPanel Spacing="16" Margin="4,14,4,14">
+
+            <StackPanel Spacing="6">
+              <TextBlock Text="{DynamicResource 同时处理文件数}" FontSize="12" FontWeight="Medium"/>
+              <ComboBox x:Name="ConcurrentCombo" Width="220" HorizontalAlignment="Left"
+                        SelectionChanged="OnConcurrentChanged"/>
+              <TextBlock x:Name="ConcurrentHint" FontSize="10.5" Foreground="#86868B" TextWrapping="Wrap"/>
+            </StackPanel>
+
+            <StackPanel Spacing="6">
+              <TextBlock Text="{DynamicResource 重复处理}" FontSize="12" FontWeight="Medium"/>
+              <CheckBox x:Name="SkipExistingCheck" Content="{DynamicResource 跳过已处理的文件（输出比源文件新时）}"
+                        Checked="OnSkipExistingChanged" Unchecked="OnSkipExistingChanged"/>
+              <TextBlock Text="{DynamicResource 批量重跑时只处理新增或源文件已更新的素材，避免重复编码。}" FontSize="10.5" Foreground="#86868B" TextWrapping="Wrap"/>
+            </StackPanel>
+
+            <StackPanel Spacing="6">
+              <TextBlock Text="{DynamicResource 同名文件}" FontSize="12" FontWeight="Medium"/>
+              <CheckBox x:Name="OverwriteCheck" Content="{DynamicResource 覆盖已存在的同名输出文件}"
+                        Checked="OnOverwriteChanged" Unchecked="OnOverwriteChanged"/>
+              <TextBlock Text="{DynamicResource 取消勾选时，重名文件会自动加 _2、_3 后缀。}" FontSize="10.5" Foreground="#86868B"/>
+            </StackPanel>
+
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- 输出 -->
+      <TabItem Header="{DynamicResource 输出}">
+        <ScrollViewer>
+          <StackPanel Spacing="16" Margin="4,14,4,14">
+
+            <StackPanel Spacing="6">
+              <TextBlock Text="{DynamicResource 输出位置}" FontSize="12" FontWeight="Medium"/>
+              <ComboBox x:Name="LocationCombo" Width="300" HorizontalAlignment="Left"
+                        SelectionChanged="OnLocationChanged"/>
+              <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+                <TextBox x:Name="SubfolderBox" Width="160" Text="_lut" TextChanged="OnSubfolderChanged"/>
+                <Button Content="{DynamicResource 选择自定义目录…}" FontSize="11" Click="OnPickCustomDir"/>
+              </StackPanel>
+              <TextBlock x:Name="LocationHint" FontSize="10.5" Foreground="#86868B" TextWrapping="Wrap"/>
+            </StackPanel>
+
+            <StackPanel Spacing="6">
+              <TextBlock Text="{DynamicResource 命名方式}" FontSize="12" FontWeight="Medium"/>
+              <RadioButton x:Name="NamingSuffix" GroupName="naming2" Content="{DynamicResource 原文件名 + 后缀}"
+                           Checked="OnNamingChanged"/>
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="{DynamicResource 后缀}" FontSize="11.5" VerticalAlignment="Center" Width="42"/>
+                <TextBox x:Name="SuffixBox" Width="120" Text="_lut" TextChanged="OnSuffixChanged"/>
+              </StackPanel>
+              <RadioButton x:Name="NamingSequence" GroupName="naming2" Content="{DynamicResource 统一文件名 + 编号}"
+                           Checked="OnNamingChanged"/>
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="{DynamicResource 文件名}" FontSize="11.5" VerticalAlignment="Center" Width="42"/>
+                <TextBox x:Name="BaseNameBox" Width="140" Text="output" TextChanged="OnBaseNameChanged"/>
+                <TextBlock Text="{DynamicResource 起始}" FontSize="11.5" VerticalAlignment="Center"/>
+                <TextBox x:Name="StartBox" Width="52" Text="1" TextChanged="OnStartChanged"/>
+                <TextBlock Text="{DynamicResource 位数}" FontSize="11.5" VerticalAlignment="Center"/>
+                <TextBox x:Name="DigitsBox" Width="46" Text="3" TextChanged="OnDigitsChanged"/>
+              </StackPanel>
+              <TextBlock x:Name="NamingExample" FontSize="10.5" Foreground="#86868B"/>
+            </StackPanel>
+
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- 高级 -->
+      <TabItem Header="{DynamicResource 高级}">
+        <ScrollViewer>
+          <StackPanel Spacing="16" Margin="4,14,4,14">
+
+            <StackPanel Spacing="6">
+              <TextBlock Text="{DynamicResource 配置备份}" FontSize="12" FontWeight="Medium"/>
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="{DynamicResource 导出设置…}" FontSize="11" Click="OnExportSettings"/>
+                <Button Content="{DynamicResource 导入设置…}" FontSize="11" Click="OnImportSettings"/>
+              </StackPanel>
+              <TextBlock Text="{DynamicResource 导出的 JSON 含 LUT 路径、强度、输出规格等全部参数，可在另一台机器导入。}"
+                         FontSize="10.5" Foreground="#86868B" TextWrapping="Wrap"/>
+            </StackPanel>
+
+            <StackPanel Spacing="6">
+              <TextBlock Text="{DynamicResource 恢复默认}" FontSize="12" FontWeight="Medium"/>
+              <Button Content="{DynamicResource 恢复默认设置}" FontSize="11" Click="OnResetDefaults"/>
+              <TextBlock Text="{DynamicResource 只重置参数，不删除已添加的视频队列。}" FontSize="10.5" Foreground="#86868B"/>
+            </StackPanel>
+
+            <StackPanel Spacing="4">
+              <TextBlock Text="{DynamicResource 关于}" FontSize="12" FontWeight="Medium"/>
+              <TextBlock x:Name="AboutText" FontSize="10.5" Foreground="#86868B" TextWrapping="Wrap"/>
+            </StackPanel>
+
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+    </TabControl>
+
+    <Border Grid.Row="2" Background="#FFFFFF" BorderBrush="#E2E2E6" BorderThickness="0,1,0,0" Padding="20,12">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock x:Name="SaveHint" Text="修改即时生效并自动保存" FontSize="10.5"
+                   Foreground="#86868B" VerticalAlignment="Center"/>
+        <Button Grid.Column="1" Content="{DynamicResource 完成}" Width="96" Height="32"
+                Background="#0071E3" Foreground="White" FontWeight="SemiBold" Click="OnClose"/>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

@@ -1,0 +1,263 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="cqdslut.MainWindow"
+        Title="cqdslut — 批量 LUT 调色"
+        Icon="/Assets/app-window.png"
+        Width="1200" Height="840"
+        MinWidth="1000" MinHeight="700"
+        Background="#F5F5F7">
+
+  <Grid RowDefinitions="Auto,*,Auto,Auto">
+
+    <!-- 顶部标题 -->
+    <Border Grid.Row="0" Background="#FFFFFF" BorderBrush="#E2E2E6" BorderThickness="0,0,0,1" Padding="18,12">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <TextBlock x:Name="AppTitle" Text="cqdslut" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"/>
+          <TextBlock Text="{DynamicResource 多机型 Log 批量调色 · 一键套 LUT 导出}"
+                     FontSize="12" Foreground="#86868B" VerticalAlignment="Center"/>
+        </StackPanel>
+        <Button Grid.Column="1" x:Name="SettingsBtn" Content="{DynamicResource 设置}" FontSize="11.5"
+                VerticalAlignment="Center" Click="OnOpenSettings"/>
+      </Grid>
+    </Border>
+
+    <!-- 主体 -->
+    <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
+
+      <!-- 左：队列 + 预览 -->
+      <Grid Grid.Column="0" RowDefinitions="Auto,*,Auto" Margin="14,10,7,10">
+
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" Margin="2,0,2,8">
+          <TextBlock Text="{DynamicResource 视频队列}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+          <Button Grid.Column="1" x:Name="AddBtn" Content="{DynamicResource 添加视频}" Click="OnAddVideos" Margin="0,0,6,0"/>
+          <Button Grid.Column="2" x:Name="ClearBtn" Content="{DynamicResource 清空}" Click="OnClear"/>
+        </Grid>
+
+        <Border Grid.Row="1" Background="#FFFFFF" CornerRadius="8" BorderBrush="#E2E2E6" BorderThickness="1">
+          <Grid>
+            <!-- 空状态 -->
+            <Border x:Name="EmptyDrop" CornerRadius="8" Margin="10" BorderBrush="#D0D0D6"
+                    BorderThickness="1.5" Background="#FAFAFC">
+              <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8">
+                <TextBlock Text="🎬" FontSize="34" HorizontalAlignment="Center"/>
+                <TextBlock Text="{DynamicResource 把视频拖到这里，或点击选择}" FontSize="14" FontWeight="Medium" HorizontalAlignment="Center"/>
+                <TextBlock x:Name="EmptyHint" Text="支持 mp4 / mov / mkv / mts / mxf 等，可一次选多个"
+                           FontSize="11" Foreground="#86868B" HorizontalAlignment="Center"/>
+              </StackPanel>
+            </Border>
+
+            <ListBox x:Name="QueueList" Margin="4" Background="Transparent"
+                     SelectionMode="Multiple" SelectionChanged="OnQueueSelectionChanged">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <StackPanel Spacing="3" Margin="4,5">
+                    <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="Medium" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding Summary}" FontSize="11" Foreground="#86868B" TextTrimming="CharacterEllipsis"/>
+                    <ProgressBar Value="{Binding Progress}" Maximum="1" Height="3"
+                                 IsVisible="{Binding IsRunning}"/>
+                    <TextBlock Text="{Binding Message}" FontSize="10.5" Foreground="#D32F2F"
+                               TextWrapping="Wrap" IsVisible="{Binding Message}"/>
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Grid>
+        </Border>
+
+        <!-- 预览 -->
+        <Border Grid.Row="2" x:Name="PreviewPane" Background="#FFFFFF" CornerRadius="8"
+                BorderBrush="#E2E2E6" BorderThickness="1" Margin="0,8,0,0" Height="238">
+          <Grid RowDefinitions="Auto,*,Auto">
+            <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="10,6,10,4">
+              <TextBlock Text="{DynamicResource 预览}" FontSize="11" FontWeight="SemiBold" Foreground="#86868B"/>
+              <TextBlock Grid.Column="1" x:Name="PreviewTitle" Text="—" FontSize="11"
+                         Foreground="#86868B" Margin="8,0" TextTrimming="CharacterEllipsis"/>
+              <Button Grid.Column="2" Content="{DynamicResource 重新取帧}" FontSize="10" Padding="8,2" Click="OnRefreshPreview"/>
+            </Grid>
+
+            <Grid Grid.Row="1" ColumnDefinitions="*,*" Margin="6,0">
+              <Border Grid.Column="0" Background="#101014" CornerRadius="4,0,0,4">
+                <Grid>
+                  <Image x:Name="PreviewOriginal" Stretch="Uniform"/>
+                  <Border Background="#88000000" CornerRadius="3" Padding="5,2"
+                          HorizontalAlignment="Left" VerticalAlignment="Top" Margin="6">
+                    <TextBlock Text="{DynamicResource 原始}" FontSize="9.5" Foreground="White"/>
+                  </Border>
+                </Grid>
+              </Border>
+              <Border Grid.Column="1" Background="#101014" CornerRadius="0,4,4,0">
+                <Grid>
+                  <Image x:Name="PreviewGraded" Stretch="Uniform"/>
+                  <Border Background="#88000000" CornerRadius="3" Padding="5,2"
+                          HorizontalAlignment="Left" VerticalAlignment="Top" Margin="6">
+                    <TextBlock Text="{DynamicResource 套 LUT 后}" FontSize="9.5" Foreground="White"/>
+                  </Border>
+                </Grid>
+              </Border>
+            </Grid>
+
+            <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="10,4,10,6">
+              <Slider x:Name="PreviewSlider" Minimum="0" Maximum="1" Value="0"
+                      ValueChanged="OnPreviewSliderChanged" Height="24"/>
+              <TextBlock Grid.Column="1" x:Name="PreviewTime" Text="0.0 / 0.0 s"
+                         FontSize="10" Foreground="#86868B" VerticalAlignment="Center"
+                         Width="92" TextAlignment="Right"/>
+            </Grid>
+          </Grid>
+        </Border>
+      </Grid>
+
+      <!-- 右：设置 -->
+      <ScrollViewer Grid.Column="1" Width="392" Margin="7,10,14,10"
+                    VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="10">
+
+          <!-- LUT -->
+          <Border Background="#FFFFFF" CornerRadius="8" BorderBrush="#E2E2E6" BorderThickness="1" Padding="12">
+            <StackPanel Spacing="8">
+              <TextBlock Text="{DynamicResource LUT 文件}" FontSize="10.5" FontWeight="SemiBold" Foreground="#86868B"/>
+              <Grid ColumnDefinitions="*,Auto">
+                <ComboBox x:Name="PresetCombo" HorizontalAlignment="Stretch"
+                          SelectionChanged="OnPresetSelected" PlaceholderText="{DynamicResource 不使用预设}"/>
+                <Button Grid.Column="1" x:Name="SavePresetBtn" Content="＋" Width="32"
+                        Margin="6,0,0,0" Click="OnSavePreset" ToolTip.Tip="把当前参数保存为预设"/>
+              </Grid>
+              <Button x:Name="PickLutBtn" Content="{DynamicResource 选择 LUT…}" HorizontalAlignment="Stretch"
+                      HorizontalContentAlignment="Center" Click="OnPickLut"/>
+              <TextBlock x:Name="LutName" Text="未选择" FontSize="11.5" FontWeight="Medium"
+                         TextTrimming="CharacterEllipsis"/>
+              <TextBlock x:Name="LutPathHint" Text="支持 .cube / .3dl / .dat / Hald CLUT (.png)"
+                         FontSize="10" Foreground="#86868B" TextWrapping="Wrap"/>
+            </StackPanel>
+          </Border>
+
+          <!-- 强度 -->
+          <Border Background="#FFFFFF" CornerRadius="8" BorderBrush="#E2E2E6" BorderThickness="1" Padding="12">
+            <StackPanel Spacing="6">
+              <TextBlock Text="{DynamicResource LUT 强度}" FontSize="10.5" FontWeight="SemiBold" Foreground="#86868B"/>
+              <Grid ColumnDefinitions="*,Auto">
+                <Slider x:Name="StrengthSlider" Minimum="0" Maximum="1" Value="1"
+                        ValueChanged="OnStrengthChanged"/>
+                <TextBlock Grid.Column="1" x:Name="StrengthText" Text="100%"
+                           FontSize="12" FontWeight="Medium" Width="44" TextAlignment="Right"
+                           VerticalAlignment="Center"/>
+              </Grid>
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Button Content="0%" FontSize="10" Padding="7,2" Click="OnStrengthPreset" Tag="0"/>
+                <Button Content="25%" FontSize="10" Padding="7,2" Click="OnStrengthPreset" Tag="0.25"/>
+                <Button Content="50%" FontSize="10" Padding="7,2" Click="OnStrengthPreset" Tag="0.5"/>
+                <Button Content="75%" FontSize="10" Padding="7,2" Click="OnStrengthPreset" Tag="0.75"/>
+                <Button Content="100%" FontSize="10" Padding="7,2" Click="OnStrengthPreset" Tag="1"/>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <!-- 输入色彩 -->
+          <Border Background="#FFFFFF" CornerRadius="8" BorderBrush="#E2E2E6" BorderThickness="1" Padding="12">
+            <StackPanel Spacing="8">
+              <TextBlock Text="{DynamicResource 输入色彩}" FontSize="10.5" FontWeight="SemiBold" Foreground="#86868B"/>
+              <ComboBox x:Name="LogTypeCombo" HorizontalAlignment="Stretch"
+                        SelectionChanged="OnLogTypeChanged"/>
+              <CheckBox x:Name="RestoreCheck" Content="{DynamicResource 先还原到 Rec.709 再套 LUT}"
+                        IsChecked="False" Checked="OnRestoreChanged" Unchecked="OnRestoreChanged"/>
+              <TextBlock x:Name="RestoreHint" FontSize="10" Foreground="#86868B" TextWrapping="Wrap"/>
+              <Button x:Name="PickRestoreBtn" Content="{DynamicResource 选择还原 LUT…}" FontSize="11"
+                      IsVisible="False" Click="OnPickRestoreLut"/>
+              <TextBlock x:Name="RestoreLutName" FontSize="10" Foreground="#86868B"
+                         TextTrimming="CharacterEllipsis" IsVisible="False"/>
+            </StackPanel>
+          </Border>
+
+          <!-- 输出规格 -->
+          <Border Background="#FFFFFF" CornerRadius="8" BorderBrush="#E2E2E6" BorderThickness="1" Padding="12">
+            <StackPanel Spacing="10">
+              <TextBlock Text="{DynamicResource 输出规格}" FontSize="10.5" FontWeight="SemiBold" Foreground="#86868B"/>
+
+              <StackPanel Spacing="4">
+                <TextBlock Text="{DynamicResource 分辨率}" FontSize="11.5"/>
+                <ComboBox x:Name="ResolutionCombo" HorizontalAlignment="Stretch"
+                          SelectionChanged="OnResolutionChanged"/>
+              </StackPanel>
+
+              <StackPanel Spacing="4">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{DynamicResource 帧率}" FontSize="11.5"/>
+                  <TextBlock Grid.Column="1" x:Name="SourceFpsText" Text="源 —"
+                             FontSize="10" Foreground="#86868B"/>
+                </Grid>
+                <ComboBox x:Name="FpsCombo" HorizontalAlignment="Stretch"
+                          SelectionChanged="OnFpsChanged"/>
+                <TextBlock Text="{DynamicResource 仅提供源帧率的整数分频，避免非整倍帧率导致卡顿}"
+                           FontSize="10" Foreground="#86868B" TextWrapping="Wrap"/>
+              </StackPanel>
+
+              <StackPanel Spacing="4">
+                <TextBlock Text="{DynamicResource 编码格式}" FontSize="11.5"/>
+                <ComboBox x:Name="CodecCombo" HorizontalAlignment="Stretch"
+                          SelectionChanged="OnCodecChoiceChanged"/>
+                <TextBlock x:Name="CodecHint" FontSize="10" Foreground="#86868B" TextWrapping="Wrap"/>
+              </StackPanel>
+
+              <StackPanel Spacing="4">
+                <TextBlock Text="{DynamicResource 码率}" FontSize="11.5"/>
+                <ComboBox x:Name="BitrateCombo" HorizontalAlignment="Stretch"
+                          SelectionChanged="OnBitrateChanged"/>
+                <CheckBox x:Name="Force420Check" Content="{DynamicResource 输出 4:2:0 8bit}"
+                          IsChecked="False" Checked="OnForce420Changed" Unchecked="OnForce420Changed"/>
+                <TextBlock Text="{DynamicResource 编码快 2–3 倍、文件更小。视频平台最终都会转成 4:2:0 8bit，10bit 4:2:2 的额外色彩信息会被丢弃。选「压缩」自动开启。}"
+                           FontSize="10" Foreground="#86868B" TextWrapping="Wrap"/>
+                <TextBlock x:Name="BitrateHint" FontSize="10" Foreground="#86868B" TextWrapping="Wrap"/>
+              </StackPanel>
+
+            </StackPanel>
+          </Border>
+
+          <!-- 命名、输出位置、并发等低频项已移入设置窗口 -->
+
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+
+    <!-- 日志 -->
+    <Border Grid.Row="2" x:Name="LogPane" Background="#1C1C1E" Height="150" IsVisible="False">
+      <Grid RowDefinitions="Auto,*">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" Margin="12,6">
+          <TextBlock Text="{DynamicResource 日志}" FontSize="11" Foreground="#98989D" FontWeight="SemiBold"/>
+          <Button Grid.Column="1" Content="{DynamicResource 复制}" FontSize="10" Padding="8,1" Margin="0,0,6,0" Click="OnCopyLog"/>
+          <Button Grid.Column="2" Content="{DynamicResource 收起}" FontSize="10" Padding="8,1" Click="OnToggleLog"/>
+        </Grid>
+        <TextBox Grid.Row="1" x:Name="LogBox" IsReadOnly="True" AcceptsReturn="True"
+                 TextWrapping="NoWrap" FontFamily="Consolas,Menlo,monospace" FontSize="10.5"
+                 Background="Transparent" Foreground="#D0D0D4" BorderThickness="0"
+                 Margin="8,0,8,6"/>
+      </Grid>
+    </Border>
+
+    <!-- 底部 -->
+    <Border Grid.Row="3" Background="#FFFFFF" BorderBrush="#E2E2E6" BorderThickness="0,1,0,0" Padding="18,12">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
+          <Button x:Name="StartBtn" Content="{DynamicResource 开始处理}" Height="34" MinWidth="108"
+                  Background="#0071E3" Foreground="White" FontWeight="SemiBold" Click="OnStart"/>
+          <Button x:Name="StopBtn" Content="{DynamicResource 停止}" Height="34" MinWidth="108"
+                  Background="#D32F2F" Foreground="White" FontWeight="SemiBold"
+                  IsVisible="False" Click="OnStop"/>
+          <Button x:Name="RetryBtn" Content="{DynamicResource 重试失败}" Height="34"
+                  IsVisible="False" Click="OnRetryFailed"/>
+        </StackPanel>
+
+        <StackPanel Grid.Column="1" Spacing="3" Margin="14,0" VerticalAlignment="Center">
+          <ProgressBar x:Name="OverallBar" Minimum="0" Maximum="1" Value="0" Height="6"/>
+          <TextBlock x:Name="StatusText" Text="等待开始" FontSize="11" Foreground="#86868B"/>
+        </StackPanel>
+
+        <TextBlock Grid.Column="2" x:Name="PercentText" Text="0%"
+                   FontSize="13" FontWeight="Medium" Foreground="#86868B"
+                   VerticalAlignment="Center" Width="48" TextAlignment="Right"/>
+        <Button Grid.Column="3" x:Name="LogToggleBtn" Content="{DynamicResource 日志}" FontSize="11"
+                Margin="12,0,0,0" Click="OnToggleLog"/>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

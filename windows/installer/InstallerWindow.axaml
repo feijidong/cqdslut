@@ -1,0 +1,75 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="cqdslutinstaller.InstallerWindow"
+        Title="cqdslut 安装程序"
+        Icon="app-window.png"
+        Width="720" Height="600"
+        CanResize="False"
+        WindowStartupLocation="CenterScreen"
+        Background="#FFFFFF">
+
+  <Grid RowDefinitions="Auto,*">
+
+    <Border Grid.Row="0" Background="#0071E3" Padding="28,16">
+      <StackPanel Spacing="2">
+        <TextBlock Text="cqdslut 安装程序" Foreground="White" FontSize="19" FontWeight="SemiBold"/>
+        <TextBlock Text="批量 LUT 调色工具 · 版本 1.0.0" Foreground="#CCE4FF" FontSize="11"/>
+      </StackPanel>
+    </Border>
+
+    <Grid Grid.Row="1" Margin="28,22,28,22">
+
+      <!-- 第一步：免责声明 -->
+      <Grid x:Name="StepDisclaimer" RowDefinitions="Auto,*,Auto">
+        <TextBlock Grid.Row="0" Text="第一步 · 请阅读免责声明" FontSize="14" FontWeight="SemiBold"/>
+        <Border Grid.Row="1" Margin="0,10,0,0" Background="#FAFAFB"
+                BorderBrush="#E2E2E6" BorderThickness="1" CornerRadius="8" Padding="16">
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <TextBlock x:Name="DisclaimerText" TextWrapping="Wrap" FontSize="12" LineHeight="20"/>
+          </ScrollViewer>
+        </Border>
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,16,0,0">
+          <CheckBox x:Name="AgreeCheck" Content="我已阅读并同意上述全部条款"
+                    VerticalAlignment="Center" Click="OnAgreeChanged"/>
+          <Button Grid.Column="1" x:Name="NextBtn" Content="下一步" Width="110" Height="34"
+                  IsEnabled="False" Background="#0071E3" Foreground="White"
+                  FontWeight="SemiBold" Click="OnNext"/>
+        </Grid>
+      </Grid>
+
+      <!-- 第二步：安装位置 -->
+      <Grid x:Name="StepPath" RowDefinitions="Auto,Auto,*,Auto" IsVisible="False">
+        <TextBlock Grid.Row="0" Text="第二步 · 选择安装位置" FontSize="14" FontWeight="SemiBold"/>
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,14,0,0">
+          <TextBox x:Name="PathBox" Height="34" VerticalContentAlignment="Center"/>
+          <Button Grid.Column="1" Content="浏览…" Width="88" Height="34" Margin="8,0,0,0" Click="OnBrowse"/>
+        </Grid>
+        <StackPanel Grid.Row="2" Margin="0,14,0,0" Spacing="6">
+          <TextBlock Text="建议保持默认路径 C:\Program Files\cqdslut。" FontSize="11" Foreground="#86868B"/>
+          <TextBlock Text="安装过程需要管理员权限；程序本身完全离线运行，不联网。" FontSize="11" Foreground="#86868B"/>
+          <TextBlock Text="安装内容：主程序（约 95 MB）+ FFmpeg 引擎（约 61 MB）+ 内置 S-Log3 LUT。" FontSize="11" Foreground="#86868B"/>
+        </StackPanel>
+        <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+          <Button Content="上一步" Width="100" Height="34" Click="OnBack"/>
+          <Button x:Name="InstallBtn" Content="开始安装" Width="120" Height="34"
+                  Background="#0071E3" Foreground="White" FontWeight="SemiBold" Click="OnInstall"/>
+        </StackPanel>
+      </Grid>
+
+      <!-- 第三步：进度 / 完成 -->
+      <Grid x:Name="StepProgress" RowDefinitions="Auto,Auto,*,Auto" IsVisible="False">
+        <TextBlock Grid.Row="0" x:Name="ProgressTitle" Text="正在安装…" FontSize="14" FontWeight="SemiBold"/>
+        <ProgressBar Grid.Row="1" x:Name="ProgressBar" Minimum="0" Maximum="100" Value="0"
+                     Height="8" Margin="0,16,0,0"/>
+        <TextBlock Grid.Row="2" x:Name="ProgressDetail" Text="准备中…" FontSize="11"
+                   Foreground="#86868B" Margin="0,10,0,0" TextWrapping="Wrap"/>
+        <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+          <Button x:Name="FinishBtn" Content="完成" Width="120" Height="34"
+                  Background="#0071E3" Foreground="White" FontWeight="SemiBold"
+                  IsVisible="False" Click="OnFinish"/>
+        </StackPanel>
+      </Grid>
+
+    </Grid>
+  </Grid>
+</Window>
